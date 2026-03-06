@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tan2 Sample</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      max-width: 640px;
+      width: 100%;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      color: #94a3b8;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 0.75rem;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-size: 1rem;
+      padding: 0.5rem 0.75rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: #38bdf8;
+    }
+
+    button {
+      background: #38bdf8;
+      border: none;
+      border-radius: 8px;
+      color: #0f172a;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.5rem 1.25rem;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #7dd3fc;
+    }
+
+    .result {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #34d399;
+      font-family: monospace;
+      font-size: 1rem;
+      margin-top: 1rem;
+      min-height: 2.5rem;
+      padding: 0.6rem 0.75rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    th, td {
+      border: 1px solid #334155;
+      font-size: 0.85rem;
+      padding: 0.45rem 0.75rem;
+      text-align: right;
+    }
+
+    th {
+      background: #0f172a;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    td:first-child, th:first-child {
+      text-align: left;
+    }
+
+    tr:hover td {
+      background: #1e293b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>tan&sup2;(x) Calculator</h1>
+    <p>Compute tan&sup2;(x) = tan(x) &times; tan(x) for any angle.</p>
+
+    <div class="card">
+      <h2>Single Value</h2>
+      <div class="input-group">
+        <input type="number" id="angle" placeholder="Angle in degrees" step="any" />
+        <button onclick="calculate()">Calculate</button>
+      </div>
+      <div class="result" id="output">Result will appear here</div>
+    </div>
+
+    <div class="card">
+      <h2>Reference Table</h2>
+      <div class="table-wrap">
+        <table id="refTable">
+          <thead>
+            <tr>
+              <th>Angle (deg)</th>
+              <th>tan(x)</th>
+              <th>tan&sup2;(x)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toRad(deg) {
+      return deg * Math.PI / 180;
+    }
+
+    function calculate() {
+      const deg = parseFloat(document.getElementById('angle').value);
+      const output = document.getElementById('output');
+
+      if (isNaN(deg)) {
+        output.textContent = 'Please enter a valid number.';
+        output.style.color = '#f87171';
+        return;
+      }
+
+      const rad = toRad(deg);
+      const tanVal = Math.tan(rad);
+      const tan2Val = tanVal * tanVal;
+
+      output.style.color = '#34d399';
+
+      if (!isFinite(tanVal)) {
+        output.textContent = `tan(${deg}°) is undefined (vertical asymptote)`;
+        output.style.color = '#fbbf24';
+      } else {
+        output.textContent =
+          `tan(${deg}°) = ${tanVal.toFixed(6)}  →  tan²(${deg}°) = ${tan2Val.toFixed(6)}`;
+      }
+    }
+
+    // Build reference table
+    (function buildTable() {
+      const angles = [0, 15, 30, 45, 60, 75, 90, 120, 135, 150, 180];
+      const tbody = document.querySelector('#refTable tbody');
+
+      angles.forEach(deg => {
+        const rad = toRad(deg);
+        const tanVal = Math.tan(rad);
+        const tan2Val = tanVal * tanVal;
+
+        const tr = document.createElement('tr');
+        const isUndef = !isFinite(tanVal);
+
+        tr.innerHTML = `
+          <td>${deg}°</td>
+          <td>${isUndef ? 'undefined' : tanVal.toFixed(4)}</td>
+          <td>${isUndef ? 'undefined' : tan2Val.toFixed(4)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    })();
+
+    document.getElementById('angle').addEventListener('keydown', e => {
+      if (e.key === 'Enter') calculate();
+    });
+  </script>
+</body>
+</html>
